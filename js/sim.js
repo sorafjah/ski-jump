@@ -1,6 +1,6 @@
 // 遊びの中身。画面なしで動く（node で試算できる）
-import {CFG} from './cfg.js?v=20261230a';
-import {inrun,inLen,landY,landTh,landDist,clamp,lerp,smooth} from './hill.js?v=20261230a';
+import {CFG} from './cfg.js?v=20261230b';
+import {inrun,inLen,landY,landTh,landDist,clamp,lerp,smooth} from './hill.js?v=20261230b';
 export class Sim{
   constructor(seed=1){this.seed=seed;this.reset()}
   reset(){Object.assign(this,{phase:'gate',t:0,pt:0,s:.4,v:0,x:0,y:0,z:0,vx:0,vy:0,th:0,hold:false,crouch:0,

@@ -1,6 +1,6 @@
 // 選手：からだは式で作った1まいの形、姿勢は手足の位置から計算する
-import {T,U,mul} from './gfx.js?v=20261230a';
-import {clamp,lerp,smooth} from './hill.js?v=20261230a';
+import {T,U,mul} from './gfx.js?v=20261230b';
+import {clamp,lerp,smooth} from './hill.js?v=20261230b';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 // 骨：[名前, もと, さき, 太さもと, 太ささき]
 const J={pel:V(0,.94,0),chest:V(-.005,1.13,0),neck:V(-.01,1.47,0),head:V(.02,1.60,0)};

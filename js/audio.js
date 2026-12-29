@@ -1,5 +1,5 @@
 // 音：ぜんぶ その場で合成する
-import {clamp,lerp,smooth} from './hill.js?v=20261230a';
+import {clamp,lerp,smooth} from './hill.js?v=20261230b';
 const SR=32000;
 export class Sound{
   constructor(){this.on=true;this.c=null;this.prep()}

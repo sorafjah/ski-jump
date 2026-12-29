@@ -1,11 +1,11 @@
-import {T,U,mul} from './gfx.js?v=20261230a';
-import {CFG,VERSION} from './cfg.js?v=20261230a';
-import {inrun,inrunByX,inLen,landY,landTh,distX,clamp,lerp,smooth} from './hill.js?v=20261230a';
-import {Sim} from './sim.js?v=20261230a';
-import {makeStage,ground,halfW} from './stage.js?v=20261230a';
-import {Skier,CHARS} from './skier.js?v=20261230a';
-import {Snow,Flakes,Trail} from './fx.js?v=20261230a';
-import {Sound} from './audio.js?v=20261230a';
+import {T,U,mul} from './gfx.js?v=20261230b';
+import {CFG,VERSION} from './cfg.js?v=20261230b';
+import {inrun,inrunByX,inLen,landY,landTh,distX,clamp,lerp,smooth} from './hill.js?v=20261230b';
+import {Sim} from './sim.js?v=20261230b';
+import {makeStage,ground,halfW} from './stage.js?v=20261230b';
+import {Skier,CHARS} from './skier.js?v=20261230b';
+import {Snow,Flakes,Trail} from './fx.js?v=20261230b';
+import {Sound} from './audio.js?v=20261230b';
 const $=q=>document.querySelector(q),QS=new URLSearchParams(location.search),small=Math.min(screen.width,screen.height)<600;
 const Q=QS.has('q')?+QS.get('q'):(matchMedia('(pointer:fine)').matches?2:1);
 const cv=$('#cv'),R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
@@ -68,7 +68,7 @@ function onEv(n,d){
   if(n==='land'){snd.play('land',d);const k=clamp((sim.dist-80)/60);cheerT=1.6+k*3;after(.26,()=>snd.play('cheer',.35+.65*k));plume(clamp(d.cl/8,.4,1.2));joy=0;lastTr=null;if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}}
   if(n==='fall'){snd.play('aww');if(d==='land'){snd.play('puff');plume(1.3)}}
   if(n==='puff'){snd.play('puff');plume(1.4)}
-  if(n==='pop'){snd.play('pop');cheerT=1.2;after(.35,()=>snd.play('cheer',.3));const p=pos;for(let i=0;i<60;i++){const a=Math.random()*6.28,s=1+Math.random()*3.5;snow.add(p.x,p.y+.6,p.z,Math.cos(a)*s,1+Math.random()*3,Math.sin(a)*s,.25+Math.random()*.3,.8+Math.random()*.7,.6)}}
+  if(n==='pop'){pGroup=0;man.pose('sit',1);snd.play('pop');cheerT=1.2;after(.35,()=>snd.play('cheer',.3));const p=pos;for(let i=0;i<60;i++){const a=Math.random()*6.28,s=1+Math.random()*3.5;snow.add(p.x,p.y+.6,p.z,Math.cos(a)*s,1+Math.random()*3,Math.sin(a)*s,.25+Math.random()*.3,.8+Math.random()*.7,.6)}}
   if(n==='wall'){snd.play('wall');wallT=.001;for(let i=0;i<50;i++)snow.add(pos.x+.4,pos.y+Math.random()*1.4,pos.z+(Math.random()-.5)*2,-1-Math.random()*3,1+Math.random()*2.5,(Math.random()-.5)*4,.25+Math.random()*.3,.9+Math.random()*.6,.6)}
   if(n==='stop'){snd.play('stop');cheerT=Math.max(cheerT,2.2)}
   if(n==='done')result(d)}
