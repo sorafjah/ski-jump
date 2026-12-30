@@ -1,14 +1,21 @@
 // ちょうせいち（速さ・大きさ・難しさは ぜんぶ ここ）
-export const VERSION='v2026-12-30b';
+export const VERSION='v2026-12-30c';
 export const CFG={
-  g:7.4,
-  inrun:{table:7,tableDeg:11,R:96,topDeg:35,straight:58,mu:.022,drag:.00125,dragStand:.0045,width:3.4,track:.34},
+  g:6.3,
+  inrun:{table:7,tableDeg:11,R:96,topDeg:35,straight:58,mu:.022,drag:.0010,dragStand:.0045,width:3.4,track:.34},
   // 着地のおか：[たかさの差, 角度の節目...]
-  hill:{drop:3.1,K:120,HS:142,flat:196,wall:318,pts:[[0,7],[22,18],[48,29],[72,34.5],[108,34.5],[128,30],[158,17],[190,3],[206,-1.2],[330,-1.2]]},
-  jump:{early:.42,late:.13,sigma:.085,vMin:1.25,vMax:2.35,latency:.025},
-  air:{liftMin:.0048,liftMax:.0069,dragMin:.0056,dragBad:.0078,width:.27,follow:5.2,spring:1.0,gust:.055,
+  hill:{drop:3.1,K:180,HS:215,flat:300,wall:422,pts:[[0,7],[24,18],[54,29],[84,34.5],[170,34.5],[202,30],[248,17],[290,3],[308,-1.2],[434,-1.2]]},
+  jump:{early:.42,late:.13,sigma:.085,vMin:1.1,vMax:1.95,latency:.025},
+  air:{liftMin:.0050,liftMax:.0078,dragMin:.0057,dragBad:.0070,flat:.13,width:.34,assist:.35,follow:4.6,spring:1.0,gust:.022,
        tipOver:.36,tipTime:1.05,landLift:.62,landDrag:.0082,recover:.0},
-  land:{best:[.24,.8],late:.13,hard:11.5},
+  land:{cue:1.6,best:[.10,.52],hard:13.5},
   slide:{mu:.035,drag:.0011,brake:6.4,brakeRamp:.5},
-  slowmo:{scale:.42,time:.34}
+  slowmo:{scale:.42,time:.34},landSlow:{scale:.38,time:.42}
+};
+// 選手ごとの ちがい（1=ふつう）。lift=うく力 drag=空気のじゃま jump=ふみきり zone=光る所の広さ gust=風のゆれ acc=すべりの速さ turn=反応 land=着地の合わせやすさ
+export const STAT={
+  ren:{lift:1,drag:1,jump:1,zone:1,gust:1,acc:1,turn:1,land:1},
+  sora:{lift:1.06,drag:1.035,jump:.8,zone:.82,gust:2.6,acc:.985,turn:1.35,land:.9},
+  gou:{lift:.93,drag:.925,jump:1.35,zone:1.15,gust:.35,acc:1.03,turn:.72,land:.85},
+  nagi:{lift:.982,drag:.97,jump:.9,zone:1.45,gust:.6,acc:1,turn:.95,land:1.5}
 };

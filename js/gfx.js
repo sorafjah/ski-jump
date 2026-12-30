@@ -1,5 +1,6 @@
 // 空気・光・雪の見た目（全部の素材で共通の空気の色を使う）
-import * as T from './three.js?v=20261230b';
+import * as T from './three.js?v=20261230c';
+import {O,YO,distX} from './hill.js?v=20261230c';
 export {T};
 export const U={time:{value:0},sun:{value:new T.Vector3(.72,.35,-.60).normalize()},cheer:{value:0},noise:{value:null},shade:{value:null},pov:{value:0}};
 export const SUNCOL=new T.Color(1.0,.80,.58);
@@ -28,7 +29,7 @@ ${ATMOS.replace('uniform vec3 uSun;',`const vec3 uSun=vec3(${U.sun.value.toArray
 #endif`;
 T.ShaderChunk.fog_fragment=`#ifdef USE_FOG
 {float fd=length(vFW);vec3 vd=vFW/max(fd,.001);float fy=cameraPosition.y+vFW.y;
-float low=smoothstep(-40.,-150.,fy);
+float low=smoothstep(${(-40+YO).toFixed(1)},${(-150+YO).toFixed(1)},fy);
 float ff=1.-exp(-fd*(fogDensity+low*.0011));
 vec3 fc=airCol(normalize(vec3(vd.x,max(vd.y,.0)+.03,vd.z)));
 gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,clamp(ff,0.,.97));}
@@ -49,7 +50,7 @@ export function makeNoise(n=256){
 const q=t=>t*t*(3-2*t);
 export function mul(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // ---- 雪の素材
-export const SH={x0:-170,x1:350,z0:-90,z1:90}; // かげの絵が おおう はんい
+export const SH={x0:-170,x1:350+O,z0:-90,z1:90}; // かげの絵が おおう はんい
 export function snowMat(o={}){
   const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.72,metalness:0,envMapIntensity:.55,vertexColors:!!o.vc});
   m.defines={...m.defines};if(o.track)m.defines.TRACK=1;if(o.hill)m.defines.HILL=1;
@@ -72,7 +73,7 @@ float glint(vec2 p,float size,vec3 H,vec3 N){vec2 q=p/size,c=floor(q),f=fract(q)
  float nearF=1./(1.+vd*.045),midF=1./(1.+vd*.012);
  float rough1=.55,rough2=.62;
 #ifdef HILL
- float gw=mix(9.,14.,smoothstep(0.,100.,vW.x))+12.*smoothstep(150.,205.,vW.x);
+ float gw=mix(9.,14.,smoothstep(0.,100.,vW.x))+12.*smoothstep(${(150+O).toFixed(1)},${(205+O).toFixed(1)},vW.x);
  gGr=smoothstep(gw+1.,gw-.6,abs(vW.z))*step(0.,vW.x);
  rough1=mix(.75,.42,gGr);rough2=mix(1.2,.50,gGr);
 #endif

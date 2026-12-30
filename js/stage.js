@@ -1,16 +1,16 @@
 // 舞台：空・山・雲の海・ジャンプ台・森・お客さん
-import {T,U,ATMOS,SUNCOL,snowMat,makeNoise,mul,Geo,M,SH} from './gfx.js?v=20261230b';
-import {CFG} from './cfg.js?v=20261230b';
-import {inrun,inLen,inTop,inrunByX,landY,landTh,distX,clamp,lerp,smooth,endX} from './hill.js?v=20261230b';
-const H=CFG.hill,W2=CFG.inrun.width/2;
+import {T,U,ATMOS,SUNCOL,snowMat,makeNoise,mul,Geo,M,SH} from './gfx.js?v=20261230c';
+import {CFG} from './cfg.js?v=20261230c';
+import {O,YO,inrun,inLen,inTop,inrunByX,landY,landTh,distX,clamp,lerp,smooth,endX} from './hill.js?v=20261230c';
+const JX=distX(CFG.hill.K)-10,H=CFG.hill,W2=CFG.inrun.width/2;
 let NZ=null;const nz=(x,z)=>{const n=NZ.n,u=((x%n)+n)%n,v=((z%n)+n)%n,i=u|0,j=v|0,s=u-i,t=v-j,g=(a,b)=>NZ.h[(b%n)*n+a%n];
   return lerp(lerp(g(i,j),g(i+1,j),s),lerp(g(i,j+1),g(i+1,j+1),s),t)-1.25};
-export const halfW=x=>lerp(9,14,smooth(0,100,x))+12*smooth(150,205,x);
+export const halfW=x=>lerp(9,14,smooth(0,100,x))+12*smooth(150+O,205+O,x);
 export function ground(x,z){
   const az=Math.abs(z);let y;
   if(x>=0){y=landY(Math.min(x,endX));const w=halfW(x),out=smooth(w-.5,w+14,az);
-    y+=smooth(w-.6,w+1.6,az)*.8+out*(1.5+nz(x*.9+40,z*.9)*7)+smooth(w+10,170,az)*(z<0?26:14)*(1-smooth(150,230,x));
-    const e=smooth(332,430,x);y-=e*e*70;y-=smooth(70,200,az)*smooth(170,260,x)*46}
+    y+=smooth(w-.6,w+1.6,az)*.8+out*(1.5+nz(x*.9+40,z*.9)*7)+smooth(w+10,170,az)*(z<0?26:14)*(1-smooth(150+O,230+O,x));
+    const e=smooth(332+O,430+O,x);y-=e*e*70;y-=smooth(70,200,az)*smooth(170+O,260+O,x)*46}
   else{const r=x>inTop.x?inrunByX(x):{y:inTop.y+(inTop.x-x)*.45};y=r.y-3.1-5.5*smooth(0,-80,x)+smooth(-105,-150,x)*5;
     const kx=smooth(0,-14,x),w=lerp(9,5,kx),out=smooth(w-.5,w+lerp(14,16,kx),az);y+=smooth(w-.6,w+1.6,az)*.8*(1-kx)+out*(1.5+nz(x*.9+40,z*.9)*7)+smooth(w+10,170,az)*(z<0?26:14)}
   return y}
@@ -34,7 +34,7 @@ export function makeStage(R,quality){
   const sun=new T.DirectionalLight(SUNCOL,3.5);sun.castShadow=true;const sc=sun.shadow.camera;sc.left=sc.bottom=-7;sc.right=sc.top=7;sc.near=1;sc.far=60;sun.shadow.mapSize.set(quality>1?1536:1024,quality>1?1536:1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;sun.shadow.radius=3;S.add(sun,sun.target);
   S.add(new T.HemisphereLight(new T.Color(.42,.60,1.0),new T.Color(.62,.70,.86),.75));
   // 地面
-  const xs=[],zs=[];for(let x=-250;x<440;x+=x>-8&&x<330?2:5)xs.push(x);xs.push(440);
+  const xs=[],zs=[];for(let x=-250;x<440+O;x+=x>-8&&x<330+O?2:5)xs.push(x);xs.push(440+O);
   {let z=0,d=1.1;const a=[];while(z<190){a.push(z);z+=d;if(z>28)d*=1.11}a.push(190);for(let i=a.length-1;i>0;i--)zs.push(-a[i]);zs.push(...a)}
   // 台の先の段差のため x=-0.02 と 0 を入れる
   const i0=xs.findIndex(x=>x>=0);xs.splice(i0,xs[i0]===0?1:0,-.05,0);
@@ -69,18 +69,18 @@ export function makeStage(R,quality){
     const g0=inrun(.0);G.box(g0.x+.05,g0.y+.47,0,.09,.09,W2*2+.1,'#d6a23a')
   }
   // 審判の塔
-  {const x=108,z=-31,y=ground(x,z);G.box(x,y+6,z,5,14,5,'#cfd6db');G.box(x+.3,y+15,z,8,4.4,6.6,'#dfe5e8');G.box(x+.3,y+17.5,z,9,.5,7.6,dark);G.box(x+.3,y+17.9,z,8.8,.35,7.4,'#f4f8ff');for(let k=0;k<5;k++)G.box(x-2.9+k*1.6,y+15.2,z+3.32,1.35,2,.08,'#e9b867');G.box(x+4.33,y+15.2,z,.08,2,5.6,'#24384e')}
+  {const x=JX,z=-31,y=ground(x,z);G.box(x,y+6,z,5,14,5,'#cfd6db');G.box(x+.3,y+15,z,8,4.4,6.6,'#dfe5e8');G.box(x+.3,y+17.5,z,9,.5,7.6,dark);G.box(x+.3,y+17.9,z,8.8,.35,7.4,'#f4f8ff');for(let k=0;k<5;k++)G.box(x-2.9+k*1.6,y+15.2,z+3.32,1.35,2,.08,'#e9b867');G.box(x+4.33,y+15.2,z,.08,2,5.6,'#24384e')}
   // 両わきの柵・止まる壁
-  for(let x=8;x<204;x+=4)for(const s of[-1,1]){const w=halfW(x)+.7,w2=halfW(x+4)+.7,y=ground(x,s*w),y2=ground(x+4,s*w2);const L=Math.hypot(4,y2-y,w2-w);G.box(x+2,(y+y2)/2+.5,s*(w+w2)/2,L,.5,.05,(x/4|0)%6?'#24466b':'#c9d2da',Math.atan2(y2-y,4),-s*Math.atan2(w2-w,4))}
-  for(let x=204;x<318;x+=4)for(const s of[-1,1]){const y=ground(x+2,s*26.6);G.box(x+2,y+.35,s*26.7,4,1,.12,(x/4|0)%5?'#24466b':'#c9d2da')}
+  for(let x=8;x<204+O;x+=4)for(const s of[-1,1]){const w=halfW(x)+.7,w2=halfW(x+4)+.7,y=ground(x,s*w),y2=ground(x+4,s*w2);const L=Math.hypot(4,y2-y,w2-w);G.box(x+2,(y+y2)/2+.5,s*(w+w2)/2,L,.5,.05,(x/4|0)%6?'#24466b':'#c9d2da',Math.atan2(y2-y,4),-s*Math.atan2(w2-w,4))}
+  for(let x=204+O;x<318+O;x+=4)for(const s of[-1,1]){const y=ground(x+2,s*26.6);G.box(x+2,y+.35,s*26.7,4,1,.12,(x/4|0)%5?'#24466b':'#c9d2da')}
   // お客さんの段
   const seats=[];const stand=(x0,x1,z0,s,rows)=>{for(let r=0;r<rows;r++){const z=s*(z0+r*1.15),y=ground((x0+x1)/2,s*26)+.3+r*.62;G.box((x0+x1)/2,y-.2,z,x1-x0,.5+r*.1,1.15,r%2?'#6d7882':'#7b8791');for(let x=x0+.5;x<x1-.3;x+=.78)seats.push([x,y+.05,z,s>0?Math.PI/2:-Math.PI/2])}};
-  stand(208,262,30,-1,9);stand(208,262,30,1,9);stand(270,312,30,-1,7);stand(270,312,30,1,7);
-  {const y=ground(326,0);for(let r=0;r<8;r++){G.box(325+r*1.15,y+.4+r*.62,0,1.15,.6,46,r%2?'#6d7882':'#7b8791');for(let z=-22;z<22;z+=.78)seats.push([325+r*1.15,y+.7+r*.62,z,Math.PI])}}
+  for(const s of[-1,1]){stand(208+O,262+O,30,s,9);stand(270+O,312+O,30,s,7)}
+  {const y=ground(326+O,0);for(let r=0;r<8;r++){G.box(325+O+r*1.15,y+.4+r*.62,0,1.15,.6,46,r%2?'#6d7882':'#7b8791');for(let z=-22;z<22;z+=.78)seats.push([325+O+r*1.15,y+.7+r*.62,z,Math.PI])}}
   // 塔の照明（ともしび）
-  for(const[x,z]of[[206,-46],[206,46],[318,-34],[318,34]]){const y=ground(x,z);G.box(x,y+9,z,.5,20,.5,steel);G.box(x,y+19.5,z,.6,2.4,4.4,dark)}
+  for(const[x,z]of[[206+O,-46],[206+O,46],[318+O,-34],[318+O,34]]){const y=ground(x,z);G.box(x,y+9,z,.5,20,.5,steel);G.box(x,y+19.5,z,.6,2.4,4.4,dark)}
   // 目印の板
-  for(let d=60;d<=140;d+=10){const x=distX(d);for(const s of[-1,1]){const z=s*(halfW(x)+1.6);G.box(x,ground(x,z)+.7,z,.08,1.5,.08,steel)}}
+  for(let d=80;d<=230;d+=10){const x=distX(d);for(const s of[-1,1]){const z=s*(halfW(x)+1.6);G.box(x,ground(x,z)+.7,z,.08,1.5,.08,steel)}}
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.7,envMapIntensity:.7});const str=new T.Mesh(G.build(),mat);S.add(str);
   boards(S);
   // 止まる壁（クッション）
@@ -91,18 +91,18 @@ export function makeStage(R,quality){
   U.shade.value=shadeMap(spots);
   return{S,sun,sky,pads}}
 function boards(S){
-  const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');const L=[60,70,80,90,100,110,120,130,140];
-  L.forEach((d,i)=>{const x=i%3*170,y=(i/3|0)*170;const K=d===H.K;g.fillStyle=K?'#b3302a':d>H.K?'#1c4f86':'#f3f6f8';g.fillRect(x,y,170,170);g.fillStyle=K||d>H.K?'#fff':'#17314d';g.font='bold 84px "BIZ UDPGothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(K?'K':d,x+85,y+90)});
+  const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');const L=Array.from({length:16},(_,i)=>80+i*10);
+  L.forEach((d,i)=>{const x=i%4*128,y=(i/4|0)*128;const K=d===H.K;g.fillStyle=K?'#b3302a':d>H.K?'#1c4f86':'#f3f6f8';g.fillRect(x,y,128,128);g.fillStyle=K||d>H.K?'#fff':'#17314d';g.font='bold 62px "BIZ UDPGothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(K?'K':d,x+64,y+68)});
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const p=[],u=[],n=[],ii=[];let k=0;
   L.forEach((d,i)=>{const x=distX(d);for(const s of[-1,1]){const z=s*(halfW(x)+1.6),y=ground(x,z)+1.9,w=.85,h=.62;
     for(const f of[1,-1]){const X=x-.06*f;p.push(X,y-h,z-w*f,X,y-h,z+w*f,X,y+h,z+w*f,X,y+h,z-w*f);for(let q=0;q<4;q++)n.push(-f,0,0);
-    const a=i%3*170/512,b=1-((i/3|0)*170+170)/512,e=170/512;u.push(a,b,a+e,b,a+e,b+e,a,b+e);ii.push(k,k+1,k+2,k,k+2,k+3);k+=4}}});
+    const a=i%4*128/512,b=1-((i/4|0)*128+128)/512,e=128/512;u.push(a,b,a+e,b,a+e,b+e,a,b+e);ii.push(k,k+1,k+2,k,k+2,k+3);k+=4}}});
   const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(p,3));G.setAttribute('normal',new T.Float32BufferAttribute(n,3));G.setAttribute('uv',new T.Float32BufferAttribute(u,2));G.setIndex(ii);
   S.add(new T.Mesh(G,new T.MeshStandardMaterial({map:t,roughness:.7,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.18})))}
 function forest(){const r=mul(21),a=[];
-  for(let k=0;k<5200&&a.length<1050;k++){const x=lerp(-235,345,r()),z=lerp(-165,165,r()),az=Math.abs(z);let w=x>0?halfW(x)+(z<0?4.5:6):9;if(x>190)w=54;if(x<-85)w=13;
-    if(az<w)continue;if(Math.hypot(x-108,z+31)<9)continue;const den=nz(x*2+9,z*2)*1.1+.62-(az-w)*.0016;if(r()>den)continue;
-    if(a.some(t=>Math.abs(t[0]-x)<3&&Math.abs(t[2]-z)<3))continue;const h=lerp(7,16,r()**.8)*(az<w+7?.75:1)*(z<0&&x>35&&x<150&&az<48?.5:1);a.push([x,ground(x,z)-.3,z,h,r()*6.28,lerp(.85,1.2,r())])}
+  for(let k=0;k<6600&&a.length<1250;k++){const x=lerp(-235,345+O,r()),z=lerp(-165,165,r()),az=Math.abs(z);let w=x>0?halfW(x)+(z<0?4.5:6):9;if(x>190+O)w=54;if(x<-85)w=13;
+    if(az<w)continue;if(Math.hypot(x-JX,z+31)<9)continue;const den=nz(x*2+9,z*2)*1.1+.62-(az-w)*.0016;if(r()>den)continue;
+    if(a.some(t=>Math.abs(t[0]-x)<3&&Math.abs(t[2]-z)<3))continue;const h=lerp(7,16,r()**.8)*(az<w+7?.75:1)*(z<0&&x>35&&x<JX+45&&az<48?.5:1);a.push([x,ground(x,z)-.3,z,h,r()*6.28,lerp(.85,1.2,r())])}
   return a}
 function treeGeo(L,B,seed){const r=mul(seed),p=[],n=[],c=[],ii=[];let k=0;const gr=new T.Color(),sn=new T.Color('#eef4fb');
   const v=(x,y,z,nx,ny,nzv,col)=>{p.push(x,y,z);const l=Math.hypot(nx,ny,nzv);n.push(nx/l,ny/l,nzv/l);c.push(col.r,col.g,col.b);return k++};
@@ -131,9 +131,9 @@ function shadeMap(tr){const w=2048,h=704,c=document.createElement('canvas');c.wi
   // 台そのものの影
   g.filter='blur(3px)';g.fillStyle='rgba(20,255,20,.75)';g.beginPath();const A=[],B=[];for(let x=-2;x>inTop.x-6;x-=4){const r=x>inTop.x?inrunByX(x):inTop,hh=Math.max(.5,r.y-ground(x,0));const[dx,dz]=cast(x,0,0,hh);A.push([x+dx,-W2+dz]);B.push([x+dx,W2+dz])}
   [...A,...B.reverse()].forEach((q,i)=>i?g.lineTo(px(q[0]),pz(q[1])):g.moveTo(px(q[0]),pz(q[1])));g.fill();
-  {const[dx,dz]=cast(108,-31,0,18);g.lineWidth=6*sz;g.strokeStyle='rgba(20,255,20,.8)';g.beginPath();g.moveTo(px(108),pz(-31));g.lineTo(px(108+dx),pz(-31+dz));g.stroke()}
+  {const[dx,dz]=cast(JX,-31,0,18);g.lineWidth=6*sz;g.strokeStyle='rgba(20,255,20,.8)';g.beginPath();g.moveTo(px(JX),pz(-31));g.lineTo(px(JX+dx),pz(-31+dz));g.stroke()}
   // 客席の影
-  g.fillStyle='rgba(20,255,20,.7)';g.fillRect(px(203),pz(-31),px(309)-px(203),pz(-24)-pz(-31));
+  g.fillStyle='rgba(20,255,20,.7)';g.fillRect(px(203+O),pz(-31),px(309+O)-px(203+O),pz(-24)-pz(-31));
   g.filter='none';const t=new T.CanvasTexture(c);t.flipY=false;t.anisotropy=8;return t}
 function crowd(S,seats,quality){const r=mul(5);const G=new Geo,sp=new T.SphereGeometry(1,6,4),cy=new T.CapsuleGeometry(.5,.6,1,6);
   G.add(cy,M(0,.62,0,.40,.62,.52),'#ffffff');G.add(sp,M(0,1.33,0,.135,.16,.135),'#e0b090');G.add(sp,M(-.02,1.42,0,.155,.12,.155),'#cccccc');
@@ -156,7 +156,7 @@ function mountains(S){const A=220,Rn=30,p=[],c=[],ii=[];const rk=new T.Color('#3
     .replace('#include <normal_fragment_maps>',`{vec2 a=texture2D(uNoise,vW.xz*.0011+vW.y*.0007).rg-.502,b=texture2D(uNoise,vW.xz*.0042+vW.y*.002).rg-.502;vec2 d=a*1.5+b*1.1;vec3 wn=normalize(vWN+vec3(d.x,0.,d.y));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);
      float st=wn.y+(texture2D(uNoise,vW.xz*.006).b-.5)*.45;diffuseColor.rgb=mix(vec3(.085,.105,.15),vec3(.90,.93,.98),smoothstep(.50,.66,st));
      float tr=smoothstep(60.,-120.,vW.y+(texture2D(uNoise,vW.xz*.01).b-.5)*160.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.15,.17)+.32*texture2D(uNoise,vW.xz*.03).b,tr*.85);}`)};
-  const M0=new T.Mesh(g,m);M0.frustumCulled=false;S.add(M0)}
+  const M0=new T.Mesh(g,m);M0.frustumCulled=false;M0.position.y=YO;S.add(M0)}
 function clouds(S){const g=new T.CircleGeometry(5600,64);g.rotateX(-Math.PI/2);
   for(const[y,al,o]of[[-172,1,0],[-158,.75,.37],[-147,.5,.71]]){const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uSun:U.sun,uNoise:U.noise,uTime:U.time,uA:{value:al},uO:{value:o}},
     vertexShader:'varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
@@ -169,4 +169,4 @@ function clouds(S){const g=new T.CircleGeometry(5600,64);g.rotateX(-Math.PI/2);
       gl_FragColor=vec4(c,dens*uA*smoothstep(60.,300.,d));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
-     }`}));m.position.y=y;m.renderOrder=1;m.frustumCulled=false;S.add(m)}}
+     }`}));m.position.y=y+YO;m.renderOrder=1;m.frustumCulled=false;S.add(m)}}

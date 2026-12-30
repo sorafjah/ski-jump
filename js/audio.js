@@ -1,5 +1,5 @@
 // 音：ぜんぶ その場で合成する
-import {clamp,lerp,smooth} from './hill.js?v=20261230b';
+import {clamp,lerp,smooth} from './hill.js?v=20261230c';
 const SR=32000;
 export class Sound{
   constructor(){this.on=true;this.c=null;this.prep()}
@@ -7,7 +7,7 @@ export class Sound{
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     const c=this.c=ctx||new(window.AudioContext||window.webkitAudioContext)();c.resume&&c.resume();const sr=c.sampleRate;
     const G=(v,to)=>{const g=c.createGain();g.gain.value=v;to&&g.connect(to);return g};
-    this.out=G(this.on?.82:0,c.destination);const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.attack.value=.004;cp.release.value=.22;cp.connect(this.out);const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=42;hp.connect(cp);
+    this.out=G(this.on?.72:0,c.destination);const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.attack.value=.004;cp.release.value=.22;cp.connect(this.out);const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=42;hp.connect(cp);
     this.mix=G(.9,hp);const rv=c.createConvolver();rv.buffer=this.ir(sr);this.rv=G(.5);this.rv.connect(rv);rv.connect(this.mix);
     const mkB=a=>{const b=c.createBuffer(a.length,a[0].length,SR);a.forEach((d,q)=>b.getChannelData(q).set(d));return b},W=this.W,white=mkB(W.white),pink=mkB(W.pink),icy=mkB(W.icy);
     const src=(b,to,rate=1)=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=rate;s.connect(to);s.start(0,Math.random()*2);return s};
@@ -59,7 +59,7 @@ export class Sound{
         ph+=f/sr;if(ph>1)ph-=1;const x=(ph<.12?1:-.13)+(R()-.5)*(mode===2?.5:.3);
         const o1=x+k1*y1-r1*r1*y2;y2=y1;y1=o1;const o2=x+k2*z1-r2*r2*z2;z2=z1;z1=o2;const o=(o1*.035+o2*.028)*e*a;out[0][i]+=o*pL;out[1][i]+=o*pR}}
     let m=0;for(const d of out)for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));for(const d of out)for(let i=0;i<n;i++)d[i]*=.8/m;return out}
-  set(on){this.on=on;if(this.c)this.out.gain.setTargetAtTime(on?.82:0,this.c.currentTime,.03)}
+  set(on){this.on=on;if(this.c)this.out.gain.setTargetAtTime(on?.72:0,this.c.currentTime,.03)}
   hush(h){if(this.c)this.mix.gain.setTargetAtTime(h?.0:.9,this.c.currentTime,.08)}
   one(b,o={}){const c=this.c;if(!c)return;const t=c.currentTime+(o.at||0),s=c.createBufferSource();s.buffer=b;s.playbackRate.value=o.rate||1;const g=c.createGain();const a=o.a||.003,d=o.d||.3,v=o.v||.5;
     g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);if(o.hold)g.gain.setValueAtTime(v,t+a+o.hold);g.gain.exponentialRampToValueAtTime(.0004,t+a+(o.hold||0)+d);
@@ -74,6 +74,8 @@ export class Sound{
       this.tone(120+p*20,38,.42,.55+.35*p,{rv:.35});this.one(w,{type:'bandpass',f:2600,f2:500,q:.6,v:.35+.35*p,a:.002,d:.16,rv:.5});this.one(w,{type:'highpass',f:3000,v:.16+.2*p,a:.001,d:.05});
       this.one(k,{type:'bandpass',f:300,f2:1500,q:.8,v:.55*p,a:.18,d:.55,at:.05})}
     else if(n==='cross')this.one(w,{type:'bandpass',f:900,f2:3000,q:1,v:.05,a:.01,d:.1});
+    else if(n==='flare'){this.one(w,{type:'bandpass',f:420,f2:1700,q:.7,v:.30,a:.05,d:.32});this.tone(392,587,.22,.05,{type:'triangle',rv:.5})}
+    else if(n==='perfect'){this.tone(70,30,.6,.6,{rv:.3});[293.7,440,587.3,880].forEach((f,i)=>this.tone(f,0,1.3-.15*i,.085-.012*i,{at:.02+i*.035,rv:.9,type:'triangle'}));this.one(w,{type:'highpass',f:5200,v:.16,a:.002,d:.5,rv:.6})}
     else if(n==='land'){const h=clamp(p.cl/9);this.tone(95,34,.34,.65+.3*h,{rv:.2});this.one(w,{type:'bandpass',f:1700,q:.7,v:.75,a:.001,d:.07,rv:.35});this.one(w,{type:'bandpass',f:2100,q:.8,v:.5,a:.001,d:.05,at:p.q>=.45?.045:.012});
       this.one(k,{type:'lowpass',f:3400,f2:500,v:.8,a:.012,d:.75});this.one(w,{type:'highpass',f:4200,v:.13,a:.05,d:.9})}
     else if(n==='cheer'){this.one(cheer,{v:.25+.55*p,a:.03,hold:2.0+p,d:1.9,off:0,rate:.96+Math.random()*.07,rv:.25});this.one(clap,{v:.35+.45*p,a:.05,hold:2.3,d:1.8,off:0,rv:.2});for(let i=0;i<2+p*4;i++)this.bell(.03+.03*Math.random(),5,.2+Math.random()*1.6,(Math.random()-.5)*1.6)}
