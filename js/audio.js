@@ -1,9 +1,11 @@
 // 音：ぜんぶ その場で合成する
-import {clamp,lerp,smooth} from './hill.js?v=20261230c';
+import {clamp,lerp,smooth} from './hill.js?v=20261230d';
 const SR=32000;
 export class Sound{
-  constructor(){this.on=true;this.c=null;this.prep()}
-  init(ctx){if(this.c){this.c.resume&&this.c.resume();return}
+  constructor(){this.on=true;this.c=null;this.job=this.prep();const go=()=>{if(this.job&&!this.job.next().done)setTimeout(go,16)};setTimeout(go,300)}
+  // 音づくりは 少しずつ。まだなら ここで のこりを すませる
+  drain(){while(!this.job.next().done);}
+  init(ctx){this.drain();if(this.c){this.c.resume&&this.c.resume();return}
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     const c=this.c=ctx||new(window.AudioContext||window.webkitAudioContext)();c.resume&&c.resume();const sr=c.sampleRate;
     const G=(v,to)=>{const g=c.createGain();g.gain.value=v;to&&g.connect(to);return g};
@@ -36,21 +38,21 @@ export class Sound{
     src(mkB(W.mur),N.mur);N.oohS=src(mkB(W.ooh),N.ooh);this.B.cheer=mkB(W.cheer);this.B.clap=mkB(W.clap);
   }
   // 重い音づくりは 読みこみ中に すませる
-  prep(){const W=this.W={},sr=SR;
+  *prep(){const W=this.W={},sr=SR;
     const buf=(n,f,ch=1)=>{const b=[];for(let q=0;q<ch;q++){const d=new Float32Array(n*sr|0);f(d,q);b.push(d)}return b};
     const loopFix=(d,k)=>{const n=d.length;for(let i=0;i<k;i++){const t=i/k;d[i]=d[i]*Math.sqrt(t)+d[n-k+i]*Math.sqrt(1-t)}};
     W.white=buf(3,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
     W.pink=buf(5.3,d=>{let a=0,b=0,e=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;a=.997*a+w*.029;b=.963*b+w*.12;e=.57*e+w*.55;d[i]=(a*1.6+b+e*.35)*.55}});
     W.icy=buf(3.1,d=>{const n=d.length;for(let k=0;k<620;k++){const p=Math.random()*n|0,a=Math.random()**3,f=1400+Math.random()*4200,dc=.0012+Math.random()*.003;for(let i=0;i<sr*.014&&p+i<n;i++){const t=i/sr;d[p+i]+=a*Math.exp(-t/dc)*Math.sin(6.283*f*t)}}});
     const lp=a=>a.map(d=>{const k=sr*.6|0;loopFix(d,k);return d.slice(0,d.length-k)});
-    W.mur=lp(this.voices(sr,4.2,46,0));W.ooh=lp(this.voices(sr,3.6,34,1));W.cheer=this.voices(sr,5.2,60,2);
+    yield;W.mur=lp(yield*this.voices(sr,4.2,46,0));W.ooh=lp(yield*this.voices(sr,3.6,34,1));W.cheer=yield*this.voices(sr,5.2,60,2);yield;
     W.clap=buf(4.6,(d)=>{const n=d.length;for(let p=0;p<70;p++){let t=Math.random()*.7;const r=.17+Math.random()*.10,a=.25+Math.random()*.75,f=900+Math.random()*1500;while(t<4.5){const e=a*smooth(0,.4,t)*(1-smooth(2.6,4.5,t));const i0=t*sr|0;for(let i=0;i<sr*.012&&i0+i<n;i++){const k=i/sr;d[i0+i]+=e*Math.exp(-k/.0024)*(Math.random()*2-1)*(.6+.4*Math.sin(6.28*f*k))*.30}t+=r*(.9+Math.random()*.2)}}},2);
   }
   ir(sr){const n=sr*2.6|0,b=this.c.createBuffer(2,n,sr);for(let q=0;q<2;q++){const d=b.getChannelData(q);let lp=0;for(let i=0;i<n;i++){const t=i/sr;lp+=((Math.random()*2-1)-lp)*lerp(.55,.08,clamp(t/2));d[i]=lp*Math.exp(-t*2.1)*(t<.03?t/.03:1)*.5}
       for(const[t0,a]of[[.31+q*.05,.8],[.74-q*.06,.55],[1.22+q*.09,.35]]){const k=t0*sr|0;for(let i=0;i<sr*.09;i++)d[k+i]+=(Math.random()*2-1)*a*Math.exp(-i/sr/.03)*.25}}return b}
   // 声のあつまり mode 0=ざわざわ 1=おおー 2=わあっ
-  voices(sr,len,nv,mode){const n=sr*len|0,out=[new Float32Array(n),new Float32Array(n)],R=Math.random;
-    for(let v=0;v<nv;v++){const fem=R()<.45,f0=(fem?230:125)*(.8+R()*.5)*(mode===2?1.45:mode===1?1.1:1),yeah=mode===2&&R()<.5;const F1=mode===1?430+R()*90:yeah?520+R()*120:640+R()*180,F2=mode===1?800+R()*140:yeah?1750+R()*400:1080+R()*250;
+  *voices(sr,len,nv,mode){const n=sr*len|0,out=[new Float32Array(n),new Float32Array(n)],R=Math.random;
+    for(let v=0;v<nv;v++){if(v%4===3)yield;const fem=R()<.45,f0=(fem?230:125)*(.8+R()*.5)*(mode===2?1.45:mode===1?1.1:1),yeah=mode===2&&R()<.5;const F1=mode===1?430+R()*90:yeah?520+R()*120:640+R()*180,F2=mode===1?800+R()*140:yeah?1750+R()*400:1080+R()*250;
       const st=mode===2?R()*.35+(R()<.3?R()*1.5:0):0,du=mode===2?1.3+R()*2.4:len,a=(.5+R()*.5)*(mode===0?.7:1),pL=Math.sqrt(R()),pR=Math.sqrt(1-pL*pL*.9);
       let ph=R(),y1=0,y2=0,z1=0,z2=0;const r1=Math.exp(-3.14*110/sr),r2=Math.exp(-3.14*170/sr),k1=2*r1*Math.cos(6.283*F1/sr),k2=2*r2*Math.cos(6.283*F2/sr),vr=4.5+R()*2,vp=R()*6,sy=2.2+R()*2.6,sp=R()*6;
       const i0=st*sr|0,i1=Math.min(n,(st+du)*sr|0);let jit=0;
@@ -94,7 +96,7 @@ export class Sound{
     s(N.ice.gain,on&&ice?.16*r+.05*Math.min(1,v/3):0,.03);s(N.iceS.playbackRate,.45+r*1.5);s(N.rum.gain,on?(ice?.55:.35)*r:0,.03);
     s(N.scr.gain,on?q.brake*.75*Math.pow(r,.7):0,.05);s(N.scrF.frequency,380+v*46);
     // 踏み切った直後だけ風をひかえ、そこから ふくらませる
-    const sw=q.air?lerp(.10,1,smooth(.12,1.15,q.airT)):1,wv=(q.air?1.05+.5*Math.min(1,q.h/8):.34*(ice?1-.3*q.crouch:1))*Math.pow(r,1.7)*sw+.022;
+    const sw=q.air?lerp(.10,1,smooth(.12,1.15,q.airT)):1,wv=(q.air?1.05+.5*Math.min(1,q.h/8):.34*(ice?1-.3*q.crouch:1))*Math.pow(r,1.7)*sw+.022+.030*Math.min(4,Math.abs(q.wind)+Math.abs(q.cross)*.5)*(q.air?1.6:1);
     s(N.wind.gain,wv*(1+.22*q.gust),q.air?.07:.12);N.w.forEach((w,i)=>{s(w.f.frequency,190+v*17+(q.air?q.lean*330:0)+q.gust*(i?90:-90),.1);s(w.g.gain,1+(i?1:-1)*q.gust*.35,.15)});
     s(N.air.gain,q.air?.055*r*sw:.012*r,.1);
     s(N.sing.gain,q.air?.55*Math.pow(q.eff,2.2)*smooth(.7,2.2,q.airT)*(q.landing?.3:1):0,q.air?.28:.18);

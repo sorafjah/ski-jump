@@ -1,5 +1,5 @@
 // 雪煙・舞う雪・シュプール
-import {T,U,ATMOS} from './gfx.js?v=20261230c';
+import {T,U,ATMOS} from './gfx.js?v=20261230d';
 export class Snow{
   constructor(S,n=900){this.n=n;this.i=0;const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
     this.A=new T.InstancedBufferAttribute(new Float32Array(n*4),4);this.B=new T.InstancedBufferAttribute(new Float32Array(n*4),4);for(const a of[this.A,this.B])a.setUsage(T.DynamicDrawUsage);g.setAttribute('aP',this.A);g.setAttribute('aQ',this.B);
@@ -25,9 +25,9 @@ export class Snow{
 // カメラのまわりに いつも舞っている雪（速いほど すじになる）
 export class Flakes{
   constructor(S,n=420){const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,0,0,1,0,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);const p=new Float32Array(n*4);for(let i=0;i<n*4;i++)p[i]=Math.random();g.setAttribute('aS',new T.InstancedBufferAttribute(p,4));
-    this.u={uC:{value:V()},uV:{value:V()},uSun:U.sun,uTime:U.time,uAl:{value:.6}};
-    this.m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:this.u,vertexShader:`attribute vec4 aS;uniform vec3 uC,uV;uniform float uTime;varying vec2 vU;varying float vA;varying vec3 vW;
-      void main(){vec3 B=vec3(26.,16.,26.);vec3 w=aS.xyz*B+vec3(uTime*.5,-uTime*(.35+aS.w*.3),sin(uTime*.6+aS.w*20.)*.5);w=mod(w-uC,B)-B*.5+uC;vec3 e=w-uV*.022;
+    this.u={uC:{value:V()},uD:{value:V()},uV:{value:V()},uSun:U.sun,uTime:U.time,uAl:{value:.6}};
+    this.m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:this.u,vertexShader:`attribute vec4 aS;uniform vec3 uC,uV,uD;uniform float uTime;varying vec2 vU;varying float vA;varying vec3 vW;
+      void main(){vec3 B=vec3(26.,16.,26.);vec3 w=aS.xyz*B+uD+vec3(0.,-uTime*(.35+aS.w*.3),sin(uTime*.6+aS.w*20.)*.5);w=mod(w-uC,B)-B*.5+uC;vec3 e=w-uV*.022;
        vec4 a=projectionMatrix*viewMatrix*vec4(w,1.),b=projectionMatrix*viewMatrix*vec4(e,1.);float sz=.006+.010*aS.w;vec2 A=a.xy/a.w,D=b.xy/b.w;vec2 as=vec2(projectionMatrix[1][1]/projectionMatrix[0][0],1.);vec2 d=(D-A)*as;float l=length(d);vec2 dir=l>1e-5?d/l:vec2(0.,1.);vec2 nn=vec2(-dir.y,dir.x);
        float r=sz*projectionMatrix[1][1]/a.w;vec4 q=position.y<.5?a:b;vec2 off=(nn*position.x*r+dir*(position.y-.5)*2.*r)/as;gl_Position=vec4(q.xy+off*q.w,q.z,q.w);if(a.w<.4||b.w<.4)gl_Position=vec4(9.,9.,9.,1.);
        vU=vec2(position.x,position.y);vW=w-cameraPosition;float L=length(vW);vA=smoothstep(.6,2.5,L)*smoothstep(13.,6.,L)/(1.+l/r*.10);}`,

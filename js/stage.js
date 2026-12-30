@@ -1,7 +1,7 @@
 // 舞台：空・山・雲の海・ジャンプ台・森・お客さん
-import {T,U,ATMOS,SUNCOL,snowMat,makeNoise,mul,Geo,M,SH} from './gfx.js?v=20261230c';
-import {CFG} from './cfg.js?v=20261230c';
-import {O,YO,inrun,inLen,inTop,inrunByX,landY,landTh,distX,clamp,lerp,smooth,endX} from './hill.js?v=20261230c';
+import {T,U,ATMOS,SUNCOL,snowMat,makeNoise,mul,Geo,M,SH} from './gfx.js?v=20261230d';
+import {CFG} from './cfg.js?v=20261230d';
+import {O,YO,inrun,inLen,inTop,inrunByX,landY,landTh,distX,clamp,lerp,smooth,endX} from './hill.js?v=20261230d';
 const JX=distX(CFG.hill.K)-10,H=CFG.hill,W2=CFG.inrun.width/2;
 let NZ=null;const nz=(x,z)=>{const n=NZ.n,u=((x%n)+n)%n,v=((z%n)+n)%n,i=u|0,j=v|0,s=u-i,t=v-j,g=(a,b)=>NZ.h[(b%n)*n+a%n];
   return lerp(lerp(g(i,j),g(i+1,j),s),lerp(g(i,j+1),g(i+1,j+1),s),t)-1.25};
@@ -81,6 +81,15 @@ export function makeStage(R,quality){
   for(const[x,z]of[[206+O,-46],[206+O,46],[318+O,-34],[318+O,34]]){const y=ground(x,z);G.box(x,y+9,z,.5,20,.5,steel);G.box(x,y+19.5,z,.6,2.4,4.4,dark)}
   // 目印の板
   for(let d=80;d<=230;d+=10){const x=distX(d);for(const s of[-1,1]){const z=s*(halfW(x)+1.6);G.box(x,ground(x,z)+.7,z,.08,1.5,.08,steel)}}
+  // 風を見せる旗
+  {const at=[];for(const[x,z]of[[-1.5,-4.6],[-1.5,4.6]])at.push([x,inrun(inLen).y+1.2,z,1]);for(let d=40;d<=220;d+=30){const x=distX(d);for(const s of[-1,1]){const z=s*(halfW(x)+2.6);at.push([x,ground(x,z)+4.4,z,1.25])}}
+    for(const[x,y,z]of at){const g0=ground(x,z)-.4;G.box(x,(g0+y+.55)/2,z,.09,y+.55-g0,.09,'#e8edf1')}
+    const g=new T.PlaneGeometry(1,1,10,2);g.translate(.5,0,0);const m=new T.MeshStandardMaterial({color:'#e8622c',roughness:.8,side:T.DoubleSide});
+    m.onBeforeCompile=s=>{s.uniforms.uTime=U.time;s.uniforms.uWind=U.wind;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uTime;uniform vec2 uWind;')
+      .replace('#include <beginnormal_vertex>','float wl=length(uWind);vec2 wd=uWind/max(wl,.01);float ws=clamp(wl/2.8,.12,1.);vec3 objectNormal=vec3(-wd.y,0.,wd.x);')
+      .replace('#include <begin_vertex>',`float fx=position.x,wv=sin(fx*6.-uTime*(4.+wl*3.)+instanceMatrix[3].x)*.13*fx;float hy=position.y*.62*(1.-.25*fx);
+       vec3 transformed=vec3(wd.x*fx*1.7*(.35+.65*ws)-wd.y*wv,hy-fx*fx*(1.-ws)*1.15,wd.y*fx*1.7*(.35+.65*ws)+wd.x*wv);`)};
+    const im=new T.InstancedMesh(g,m,at.length);at.forEach((a,i)=>im.setMatrixAt(i,new T.Matrix4().makeScale(a[3],a[3],a[3]).setPosition(a[0],a[1],a[2])));im.frustumCulled=false;S.add(im)}
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.7,envMapIntensity:.7});const str=new T.Mesh(G.build(),mat);S.add(str);
   boards(S);
   // 止まる壁（クッション）
@@ -123,18 +132,19 @@ function shadeMap(tr){const w=2048,h=704,c=document.createElement('canvas');c.wi
   const sx=w/(SH.x1-SH.x0),sz=h/(SH.z1-SH.z0),s=U.sun.value;g.globalCompositeOperation='multiply';
   const px=x=>(x-SH.x0)*sx,pz=z=>(z-SH.z0)*sz;
   const cast=(x,z,y,hh)=>{const k=hh/( s.y+ (ground(x-s.x*8,z-s.z*8)-ground(x,z))/8 );return[-s.x*k,-s.z*k]};
-  g.filter='blur(1.5px)';
   for(const t of tr){const[x,y,z,H]=t;let[dx,dz]=cast(x,z,y,H);const kk=x>-4&&z<0?1.55:1;dx*=kk;dz*=kk;const L=Math.hypot(dx,dz);if(!(L<90))continue;const ux=dx/L,uz=dz/L,R=H*.17;
     g.fillStyle='rgba(20,255,20,.80)';g.beginPath();for(let i=0;i<=8;i++){const f=i/8,wd=R*(1-f)*(i%2?1.15:.8);const q=[x+dx*f-uz*wd,z+dz*f+ux*wd];i?g.lineTo(px(q[0]),pz(q[1])):g.moveTo(px(q[0]),pz(q[1]))}
     for(let i=8;i>=0;i--){const f=i/8,wd=R*(1-f)*(i%2?1.15:.8);g.lineTo(px(x+dx*f+uz*wd),pz(z+dz*f-ux*wd))}g.fill();
     const rg=g.createRadialGradient(px(x),pz(z),0,px(x),pz(z),R*1.5*sx);rg.addColorStop(0,'rgba(120,90,120,.8)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(px(x-R*2),pz(z-R*2),R*4*sx,R*4*sz)}
   // 台そのものの影
-  g.filter='blur(3px)';g.fillStyle='rgba(20,255,20,.75)';g.beginPath();const A=[],B=[];for(let x=-2;x>inTop.x-6;x-=4){const r=x>inTop.x?inrunByX(x):inTop,hh=Math.max(.5,r.y-ground(x,0));const[dx,dz]=cast(x,0,0,hh);A.push([x+dx,-W2+dz]);B.push([x+dx,W2+dz])}
+  g.fillStyle='rgba(20,255,20,.75)';g.beginPath();const A=[],B=[];for(let x=-2;x>inTop.x-6;x-=4){const r=x>inTop.x?inrunByX(x):inTop,hh=Math.max(.5,r.y-ground(x,0));const[dx,dz]=cast(x,0,0,hh);A.push([x+dx,-W2+dz]);B.push([x+dx,W2+dz])}
   [...A,...B.reverse()].forEach((q,i)=>i?g.lineTo(px(q[0]),pz(q[1])):g.moveTo(px(q[0]),pz(q[1])));g.fill();
   {const[dx,dz]=cast(JX,-31,0,18);g.lineWidth=6*sz;g.strokeStyle='rgba(20,255,20,.8)';g.beginPath();g.moveTo(px(JX),pz(-31));g.lineTo(px(JX+dx),pz(-31+dz));g.stroke()}
   // 客席の影
   g.fillStyle='rgba(20,255,20,.7)';g.fillRect(px(203+O),pz(-31),px(309+O)-px(203+O),pz(-24)-pz(-31));
-  g.filter='none';const t=new T.CanvasTexture(c);t.flipY=false;t.anisotropy=8;return t}
+  // ぼかしは 最後に1回だけ。1本ごとに ぼかすと PCのブラウザが 数十秒 とまる
+  const c2=document.createElement('canvas');c2.width=w;c2.height=h;const g2=c2.getContext('2d');g2.filter='blur(1.8px)';g2.drawImage(c,0,0);g2.filter='none';
+  const t=new T.CanvasTexture(c2);t.flipY=false;t.anisotropy=8;return t}
 function crowd(S,seats,quality){const r=mul(5);const G=new Geo,sp=new T.SphereGeometry(1,6,4),cy=new T.CapsuleGeometry(.5,.6,1,6);
   G.add(cy,M(0,.62,0,.40,.62,.52),'#ffffff');G.add(sp,M(0,1.33,0,.135,.16,.135),'#e0b090');G.add(sp,M(-.02,1.42,0,.155,.12,.155),'#cccccc');
   for(const s of[-1,1])G.add(cy,M(.12,1.0,s*.24,.12,.42,.12,-.3,0,s*-.3),'#ffffff');

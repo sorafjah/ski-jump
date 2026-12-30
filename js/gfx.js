@@ -1,8 +1,8 @@
 // 空気・光・雪の見た目（全部の素材で共通の空気の色を使う）
-import * as T from './three.js?v=20261230c';
-import {O,YO,distX} from './hill.js?v=20261230c';
+import * as T from './three.js?v=20261230d';
+import {O,YO,distX} from './hill.js?v=20261230d';
 export {T};
-export const U={time:{value:0},sun:{value:new T.Vector3(.72,.35,-.60).normalize()},cheer:{value:0},noise:{value:null},shade:{value:null},pov:{value:0}};
+export const U={time:{value:0},sun:{value:new T.Vector3(.72,.35,-.60).normalize()},cheer:{value:0},noise:{value:null},shade:{value:null},pov:{value:0},wind:{value:new T.Vector2(-1,0)}};
 export const SUNCOL=new T.Color(1.0,.80,.58);
 // ---- 空の色（GLSL）
 export const ATMOS=`

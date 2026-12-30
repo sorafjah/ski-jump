@@ -1,16 +1,16 @@
-import {T,U,mul} from './gfx.js?v=20261230c';
-import {CFG,STAT,VERSION} from './cfg.js?v=20261230c';
-import {inrun,inrunByX,inLen,O,landY,landTh,distX,clamp,lerp,smooth} from './hill.js?v=20261230c';
-import {Sim} from './sim.js?v=20261230c';
-import {makeStage,ground,halfW} from './stage.js?v=20261230c';
-import {Skier,CHARS} from './skier.js?v=20261230c';
-import {Snow,Flakes,Trail} from './fx.js?v=20261230c';
-import {Sound} from './audio.js?v=20261230c';
+import {T,U,mul} from './gfx.js?v=20261230d';
+import {CFG,STAT,VERSION} from './cfg.js?v=20261230d';
+import {inrun,inrunByX,inLen,O,landY,landTh,distX,clamp,lerp,smooth} from './hill.js?v=20261230d';
+import {Sim} from './sim.js?v=20261230d';
+import {makeStage,ground,halfW} from './stage.js?v=20261230d';
+import {Skier,CHARS} from './skier.js?v=20261230d';
+import {Snow,Flakes,Trail} from './fx.js?v=20261230d';
+import {Sound} from './audio.js?v=20261230d';
 const $=q=>document.querySelector(q),sel=$('#sel'),QS=new URLSearchParams(location.search),small=Math.min(screen.width,screen.height)<600;
 const Q=QS.has('q')?+QS.get('q'):(matchMedia('(pointer:fine)').matches?2:1);
 const cv=$('#cv'),R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.70;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
-let pr=Math.min(devicePixelRatio||1,Q>1?2:small?2:1.6);
+let pr=Math.min(devicePixelRatio||1,Q>1?2:small?2:1.6,Math.max(.75,Math.sqrt((Q>1?3.4e6:2.6e6)/(innerWidth*innerHeight)))); // 大きい画面で 点の数が ふえすぎないように
 const cam=new T.PerspectiveCamera(60,1,.08,9000);
 await(document.fonts?Promise.race([document.fonts.load('bold 40px "BIZ UDPGothic"'),new Promise(r=>setTimeout(r,1200))]):0);
 const st=makeStage(R,Q),S=st.S,MEN={};let who='ren',man;
@@ -57,9 +57,9 @@ function result(r){$('#pop').className='';shown=true;shownAt=performance.now();j
   const ms=r.jumpErr===null?null:Math.round(r.jumpErr*1000),jt=r.jumpQ>.93?'ぴったり':r.jumpQ>.6?(ms<0?'すこし早い':'すこし遅い'):(ms<0?'早い':'遅い');
   const bar=(k,t,v)=>`<div class="row"><b>${k}</b><i><s style="width:${Math.round(clamp(v,.03,1)*100)}%"></s></i><em>${t}</em></div>`;
   $('#dist').innerHTML=`${r.dist.toFixed(1)}<small>m</small>`;$('#tag').textContent=r.fell?'転倒':nb&&old?'自己ベスト！':r.dist>=CFG.hill.HS?'ヒルサイズ越え':r.dist>=CFG.hill.K?'K点越え':'';
-  $('#rows').innerHTML=bar('踏み切り',jt,r.jumpQ)+bar('空中',r.eff>.85?'風に乗った':r.eff>.6?'まずまず':'乗りきれず',r.eff)+bar('着地',r.fell?'ころんだ':r.landQ>=.95?'テレマーク':r.landQ>=.45?'惜しいテレマーク':'両足',r.fell?0:Math.max(.25,r.landQ));
+  $('#rows').innerHTML=bar('踏み切り',jt,r.jumpQ)+bar('空中',r.eff>.85?'風に乗った':r.eff>.6?'まずまず':'乗りきれず',r.eff)+bar('着地',r.fell?'失敗':r.landQ>=.95?'成功 テレマーク':'成功',r.fell?0:r.landQ)+`<div class="sum"><span>飛型点 <b>${r.style.toFixed(1)}</b> / 60</span><span>${windName(r.wind,0)} <b>${Math.abs(r.wind).toFixed(1)}</b> m/s</span></div>`;
   $('#best').textContent=best[who]?`${CHARS[who].name}の 今日のベスト ${best[who].toFixed(1)} m`:'';
-  $('#tip').textContent=r.fell?(sim.fallKind==='tip'?'前に倒しすぎたままだと、つんのめります。':'輪が重なったら、ポンと押して着地。'):r.wall?'平らになったら、押してブレーキ。':r.jumpQ<.6?(ms<0?'もう少し、がまんしてから離すと高く飛べます。':'台の先の赤い線より、ほんの少し早めに。'):r.eff<.7?'目盛りの明るいところに、姿勢を合わせると伸びます。':r.landQ<.45?'輪が重なるところで押すと、テレマークが決まります。':'いい一本。もう少し、いけそうです。';
+  $('#tip').textContent=r.fell?({tip:'前に倒しすぎたままだと、つんのめります。',miss:'輪が重なったときに押さないと、転びます。',early:'押すのが早すぎました。輪が重なってから押します。',hard:'落ち方が強すぎました。姿勢を合わせると、ふわりと降ります。'})[r.why]:r.wall?'平らになったら、押してブレーキ。':r.jumpQ<.6?(ms<0?'もう少し、がまんしてから離すと高く飛べます。':'台の先の赤い線より、ほんの少し早めに。'):r.eff<.7?'目盛りの明るいところに、姿勢を合わせると伸びます。':r.landQ<.95?'輪がぴったり重なるところで押すと、テレマークが決まります。':r.wind<.3?'向かい風のときに出ると、もっと遠くへ飛べます。':'いい一本。もう少し、いけそうです。';
   setTimeout(()=>{if(shown){$('#res').classList.add('on');if(nb&&old)snd.play('best')}},r.fell||r.wall?500:250)}
 // ---------- できごと
 const Lt=[],after=(t,f)=>Lt.push([t,f]);let cheerT=0,joy=0,wallT=0,lastTr=null,kickT=0,prepT=0;
@@ -68,15 +68,15 @@ function onEv(n,d){
   if(n==='kick')kickT=0;
   if(n==='jump'){const q=d;snd.play('lip',q);kickT=0;if(q>.55){slowT=CFG.slowmo.time*(.4+.6*q)}burst(26,q);if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}}
   if(n==='prep')snd.play('flare');
-  if(n==='land'){ringOff();const q=d.q;pop(q>=.95?'テレマーク！':q>=.45?(sim.landT>.4?'おしい！ すこし早い':'おしい！ すこし遅い'):'両足で 着地',q>=.95?'best':'');snd.play('land',d);if(q>=.95){slowT=CFG.landSlow.time;snd.play('perfect');gold()}const k=clamp((sim.dist-120)/90);cheerT=1.6+k*3;after(.26,()=>snd.play('cheer',.35+.65*k));plume(clamp(d.cl/8,.4,1.2));joy=0;lastTr=null;if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}}
-  if(n==='fall'){snd.play('aww');if(d==='land'){snd.play('puff');plume(1.3)}}
+  if(n==='land'){ringOff();const q=d.q;pop(q>=.95?'テレマーク！':'着地 成功',q>=.95?'最高の 着地':sim.landT>.4?'ほんの少し 早い':'ほんの少し 遅い',q>=.95?'best':'');snd.play('land',d);if(q>=.95){slowT=CFG.landSlow.time;snd.play('perfect');gold()}const k=clamp((sim.dist-120)/90);cheerT=1.6+k*3;after(.26,()=>snd.play('cheer',.35+.65*k));plume(clamp(d.cl/8,.4,1.2));joy=0;lastTr=null;if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}}
+  if(n==='fall'){ringOff();snd.play('aww');pop(d==='tip'?'つんのめった！':'着地 失敗',{miss:'押しおくれ',early:'早すぎた',hard:'落ち方が 強すぎた',tip:'前に 倒しすぎ'}[d],'bad');if(d!=='tip'){snd.play('puff');plume(1.3)}}
   if(n==='puff'){snd.play('puff');plume(1.4)}
   if(n==='pop'){pGroup=0;man.pose('sit',1);snd.play('pop');cheerT=1.2;after(.35,()=>snd.play('cheer',.3));const p=pos;for(let i=0;i<60;i++){const a=Math.random()*6.28,s=1+Math.random()*3.5;snow.add(p.x,p.y+.6,p.z,Math.cos(a)*s,1+Math.random()*3,Math.sin(a)*s,.25+Math.random()*.3,.8+Math.random()*.7,.6)}}
   if(n==='wall'){snd.play('wall');wallT=.001;for(let i=0;i<50;i++)snow.add(pos.x+.4,pos.y+Math.random()*1.4,pos.z+(Math.random()-.5)*2,-1-Math.random()*3,1+Math.random()*2.5,(Math.random()-.5)*4,.25+Math.random()*.3,.9+Math.random()*.6,.6)}
   if(n==='stop'){snd.play('stop');cheerT=Math.max(cheerT,2.2)}
   if(n==='done')result(d)}
 function gold(){const th=landTh(sim.x);for(let i=0;i<90;i++){const a=Math.random()*6.28,s=2+Math.random()*5;snow.add(sim.x,sim.y+.15,sim.z,sim.v*Math.cos(th)*.9+Math.cos(a)*s,sim.v*Math.sin(th)*.9+1.5+Math.random()*4,Math.sin(a)*s,.016+Math.random()*.02,.8+Math.random()*.7,1,1)}}
-function pop(t,c){const e=$('#pop');e.textContent=t;e.className='';void e.offsetWidth;e.className='on '+c}
+function pop(t,sub,c){const e=$('#pop');e.innerHTML=`${t}<small>${sub}</small>`;e.className='';void e.offsetWidth;e.className='on '+c}
 function ringOff(){$('#ring').className=''}
 const rnd=(a=1)=>(Math.random()*2-1)*a;
 function burst(n,q){const s=inrun(inLen);for(let i=0;i<n*(1+q);i++){const f=Math.random();snow.add(s.x-f*2.4,s.y+f*.5+.05,rnd(.35),sim.vx*(.35+.35*Math.random()),sim.vy*.3+Math.random()*2.6,rnd(1.6),.10+Math.random()*.2,.6+Math.random()*.8,.55)}
@@ -99,7 +99,7 @@ function pose(dt){const p=sim.phase;let t='gate',k=8,o={};kickT+=dt;const n=Math
   else if(p==='air'){const L=clamp(sim.lean),a=sim.airT;man.fl=.35+.9*(1-sim.eff);
     if(sim.landing){t='prep';k=13;const m=smooth(.05,.5,sim.landT);gp=lerp(flyPitch(),landTh(sim.x),smooth(0,.5,sim.landT));if(sim.ttc<.22)t='tele'}
     else{t=L<.5?Skier.mix('flyB','flyM',L*2):Skier.mix('flyM','flyF',L*2-1);if(a<.16){t='kick';k=16}else k=lerp(5,9,smooth(.2,.8,a));gp=lerp(inrun(inLen).th+.10,flyPitch(),smooth(.05,.75,a));}
-    const w=(1-sim.eff)*smooth(.8,1.6,a);roll=Math.sin(T0*2.3)*.035+Math.sin(T0*7.3)*.05*w;yaw=Math.sin(T0*1.4+1)*.03;o.skiPitch=Math.sin(T0*9)*.016+Math.sin(T0*13)*.045*w;o.arm=Math.sin(T0*2.3)*.2+Math.sin(T0*6)*.45*w;
+    const w=(1-sim.eff)*smooth(.8,1.6,a);roll=sim.cross*.05*smooth(.5,2,a)+Math.sin(T0*2.3)*.035+Math.sin(T0*7.3)*.05*w;yaw=Math.sin(T0*1.4+1)*.03;o.skiPitch=Math.sin(T0*9)*.016+Math.sin(T0*13)*.045*w;o.arm=Math.sin(T0*2.3)*.2+Math.sin(T0*6)*.45*w;
     if(sim.tip>.05){roll+=Math.sin(T0*17)*.12*sim.tip;o.arm+=Math.sin(T0*21)*2*sim.tip;gp-=sim.tip*.5}}
   else if(p==='slide'){const b=sim.brake;if(b>.15){t='brake';k=7;yaw=-1.18*smooth(.1,.9,b);roll=-.22*b*clamp(sim.v/14)}else if(sim.tele>0){t='tele';k=13}else if(sim.pt<.9){t='two';k=sim.pt<.1?20:9}else{t='run';k=4;joy+=dt;if(sim.dist>=CFG.hill.K&&who!=='nagi'&&joy>.4&&joy<2.2&&!sim.hold){t='joy';k=6}}man.fl=.2*sim.v/25;o.sway=Math.sin(T0*1.2)*.012}
   else if(p==='stop'||p==='done'&&!sim.fallKind&&!sim.wallV){joy+=dt;yaw=-1.18;const ok=sim.dist>=150;t=!ok?'stand':who==='sora'?'wave':who==='gou'?'flex':who==='nagi'?(joy<2.2&&joy>.7?'bow':'stand'):'joy';k=5;if(t==='joy')o.arm=Math.sin(T0*7)*.35;if(t==='wave')o.arm=Math.sin(T0*10)*.6;if(t==='flex')o.arm=Math.sin(T0*5)*.12;if(t!=='bow')face();else o.gUp=1}
@@ -154,7 +154,7 @@ function hud(){const p=sim.phase,h=$('#hud');const a=p==='air';h.classList.toggl
   if(p==='inrun'){const k=Math.round(sim.v*3.6)+'';if(k!==lastKm)$('#km').textContent=lastKm=k}
   if(a||p==='slide'){const k=Math.max(0,sim.dist).toFixed(p==='slide'?1:0);if(k!==lastD)$('#dm').textContent=lastD=k}
   if(a){$('#zone').style.transform=`translateY(${(.5-clamp(sim.aim))*100}%)`;$('#mk').style.transform=`translateY(${(.5-clamp(sim.lean))*100}%)`;$('#zone').style.setProperty('--w',Math.min(80,(sim.zone+.06)*200)+'%');$('#g').classList.toggle('good',sim.eff>.8&&!sim.landing);$('#g').classList.toggle('bad',sim.tip>.15)}
-  const nov=jumps<3;
+  windHud();const nov=jumps<3;
   sel.classList.toggle('on',p==='gate'&&!paused);
   if(a&&(sim.cue||sim.landing)&&sim.phase==='air'){const v=V(pos.x,pos.y+.2,pos.z).project(cam),e=$('#ring');let x=(v.x*.5+.5)*innerWidth,y=(-v.y*.5+.5)*innerHeight;if(view===1||!(v.z<1)){x=innerWidth/2;y=innerHeight*.6}y=clamp(y,90,innerHeight-90);x=clamp(x,120,innerWidth-120);e.style.transform=`translate(${x}px,${y}px)`;if(sim.cue){e.className='on';e.querySelector('i').style.transform=`scale(${1+clamp(sim.ttc-.32,0,1.4)*2.1})`;e.classList.toggle('now',sim.ttc<.56)}else e.className='on hit'}
   if(paused||shown)say('');
@@ -173,12 +173,20 @@ function stepAll(dt){keys(dt);if(slowT>0){slowT-=dt;scale+=(CFG.slowmo.scale-sca
   const f=man.g.position;st.sun.target.position.set(f.x,f.y+.6,f.z);st.sun.position.copy(st.sun.target.position).addScaledVector(U.sun.value,25);
   if(sim.phase==='air'){const c=-(sim.h)*.45;const q=U.sun.value;st.sun.target.position.x+=c*q.x*1.2;st.sun.target.position.y-=sim.h*.35;st.sun.target.position.z+=c*q.z*1.2;st.sun.position.copy(st.sun.target.position).addScaledVector(q,25);}
   st.sun.target.updateMatrixWorld();const ex=sim.phase==='air'?Math.max(4.2,3.4+sim.h*.62):4.2,sc=st.sun.shadow.camera;if(Math.abs(sc.right-ex)>.25){sc.left=sc.bottom=-ex;sc.right=sc.top=ex;sc.updateProjectionMatrix()}
-  flakes.u.uC.value.copy(cam.position).add(V(6,0,0));flakes.u.uV.value.set(sim.phase==='air'||sim.phase==='slide'||sim.phase==='inrun'?(view===3?0:sim.v*Math.cos(sim.th)):0,view===3?0:sim.v*Math.sin(sim.th),0);
+  flakes.u.uC.value.copy(cam.position).add(V(6,0,0));const wx=-sim.head*1.5,wz=sim.cross*1.5;U.wind.value.set(-sim.head,sim.cross);drift.x+=(wx-.3)*s;drift.z+=wz*s;flakes.u.uD.value.copy(drift);
+  flakes.u.uV.value.set(sim.phase==='air'||sim.phase==='slide'||sim.phase==='inrun'?(view===3?0:sim.v*Math.cos(sim.th)):0,view===3?0:sim.v*Math.sin(sim.th),0);flakes.u.uV.value.x-=wx;flakes.u.uV.value.z-=wz;
   st.sky.position.copy(cam.position);
-  const gust=Math.sin(T0*1.7)*.5+Math.sin(T0*4.1+1)*.3+Math.sin(T0*.6)*.4,ph=sim.phase;
-  snd.update({v:ph==='gate'?0:sim.v,slide:ph==='inrun'||ph==='slide',ice:ph==='inrun',crouch:sim.crouch,air:ph==='air',airT:sim.airT,h:sim.h,lean:sim.lean,eff:sim.eff,landing:sim.landing,brake:sim.brake,gust,near:smooth(-60,190+O,sim.x),ooh});
+  const gust=sim.head*.12+Math.sin(T0*1.7)*.5+Math.sin(T0*4.1+1)*.3+Math.sin(T0*.6)*.4,ph=sim.phase;
+  snd.update({wind:sim.head,cross:sim.cross,v:ph==='gate'?0:sim.v,slide:ph==='inrun'||ph==='slide',ice:ph==='inrun',crouch:sim.crouch,air:ph==='air',airT:sim.airT,h:sim.h,lean:sim.lean,eff:sim.eff,landing:sim.landing,brake:sim.brake,gust,near:smooth(-60,190+O,sim.x),ooh});
   hud()}
 function wind0(){}
+const drift=V(0,0,0);
+// 風のしるし：上が飛ぶ向き。矢印は 風が ふいていく向き
+function windName(h,c){return Math.abs(c)>Math.abs(h)*1.6?'横風':h>=0?'向かい風':'追い風'}
+let wn='',wv='';
+function windHud(){const p=sim.phase,e=$('#wind'),on=!paused&&!shown&&(p==='gate'||p==='inrun'||p==='air');e.classList.toggle('on',on);if(!on)return;const h=sim.head,c=sim.cross,m=Math.hypot(h,c),n=windName(h,c);
+  $('#wa').style.transform=`rotate(${Math.atan2(c,-h)*57.3}deg) scale(${(.62+.12*Math.min(4,m)).toFixed(2)})`;const v=m.toFixed(1);if(v!==wv)$('#wm').textContent=wv=v;if(n!==wn){wn=n;$('#wt').innerHTML=n==='横風'?rb('横風','よこかぜ'):n==='追い風'?`${rb('追','お')}い${rb('風','かぜ')}`:`${rb('向','む')}かい${rb('風','かぜ')}`}
+  e.classList.toggle('good',h>1.6);e.classList.toggle('poor',h<-.4);$('#wh').textContent=p!=='gate'?'':h>1.6?'いい風！':h<-.4?'待てば 変わる':''}
 // ---------- 選手をえらぶ
 function choose(id){if(id!==who||hiT>2){snd.play('tap');pick(id)}drawSel()}
 function drawSel(){const c=CHARS[who];sel.querySelectorAll('button').forEach(b=>b.classList.toggle('me',b.dataset.k===who));$('#cn').textContent=c.name;$('#ct').textContent=c.tag;$('#cb').innerHTML=['伸び','安定','踏み切り'].map((n,i)=>`<div><b>${n}</b>${[1,2,3,4,5].map(q=>`<i class="${q<=c.bars[i]?'f':''}"></i>`).join('')}</div>`).join('')}
@@ -190,10 +198,12 @@ let last=0,manual=false,acc=0,cnt=0;
 function loop(t){requestAnimationFrame(loop);if(manual)return;const raw=last?(t-last)/1000:1/60;last=t;const dt=Math.min(1/30,raw);const live=!paused&&!document.body.classList.contains('ask')&&!document.hidden;
   if(live)stepAll(dt);else{T0+=dt*.4;U.time.value=T0}
   R.render(S,cam);frames++;
-  // おそい端末では 解像度を下げる
-  if(live&&raw<.25){acc+=raw;cnt++;if(acc>1.6){const f=cnt/acc;if(f<48&&pr>.75){pr=Math.max(.75,pr*.86);resize()}acc=cnt=0}}}
+  // おそい端末では 解像度を下げる（遊び方を読んでいる間も）
+  if(!document.hidden&&raw<3){acc+=raw;cnt++;if(acc>1.6){const f=cnt/acc;if(f<48&&pr>.75){pr=Math.max(.75,pr*.86);resize()}acc=cnt=0}}}
 stepAll(1/60);camCut=true;
+// 絵の準備は うらで進めて、画面を止めない
+try{await R.compileAsync(S,cam)}catch(e){}
 $('#ver').textContent=VERSION;$('#load').remove();$('#help').classList.add('on');
 window.__game={get state(){return sim},sim,cam,get man(){return man},choose,scene:S,R,snow,snd,CFG,get entities(){return[man]},get frames(){return frames},
-  api:{manual(b=true){manual=b;last=0},start,again,tick(n=1,dt=1/60){for(let i=0;i<n;i++)stepAll(dt);frames++},draw(){R.render(S,cam)},view(i){view=i;camCut=true;$('#vn').textContent=VIEWS[i]},press:()=>inp.down(200),move:l=>{sim.touched=true;sim.steer(l)},release:()=>inp.up(),tap(){inp.down(200);inp.up()},get(){return{phase:sim.phase,s:sim.s,left:(inLen-sim.s)/Math.max(1,sim.v),v:sim.v,x:sim.x,y:sim.y,h:sim.h,dist:sim.dist,ttc:sim.ttc,cue:sim.cue,airT:sim.airT,aim:sim.aim,lean:sim.lean,eff:sim.eff,result:sim.result,shown}},info:()=>({...R.info.render,pr})}};
+  api:{manual(b=true){manual=b;last=0},start,again,tick(n=1,dt=1/60){for(let i=0;i<n;i++)stepAll(dt);frames++},draw(){R.render(S,cam)},view(i){view=i;camCut=true;$('#vn').textContent=VIEWS[i]},press:()=>inp.down(200),move:l=>{sim.touched=true;sim.steer(l)},release:()=>inp.up(),tap(){inp.down(200);inp.up()},get(){return{head:sim.head,cross:sim.cross,phase:sim.phase,s:sim.s,left:(inLen-sim.s)/Math.max(1,sim.v),v:sim.v,x:sim.x,y:sim.y,h:sim.h,dist:sim.dist,ttc:sim.ttc,cue:sim.cue,airT:sim.airT,aim:sim.aim,lean:sim.lean,eff:sim.eff,result:sim.result,shown}},info:()=>({...R.info.render,pr})}};
 requestAnimationFrame(loop);

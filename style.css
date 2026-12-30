@@ -66,3 +66,14 @@ h1{font-size:clamp(28px,10vh,58px);letter-spacing:.06em;line-height:1.15}.sub{fo
 @media (min-width:700px) and (min-height:600px){#sel{width:390px;padding:20px 22px;left:calc(40px + var(--l));bottom:calc(40px + var(--b))}.ps svg{width:58px;height:58px}.nm{font-size:16px}.nm strong{font-size:26px}#cb{font-size:15px;gap:8px}}
 @media (max-height:420px){#sel{padding:10px 14px;bottom:calc(14px + var(--b))}.ps svg{width:38px;height:38px}.nm{margin:7px 0 4px}}
 #say.gate{left:auto;right:calc(22px + var(--r));transform:none;bottom:calc(20px + var(--b));background:rgba(13,25,43,.62);padding:4px 22px 6px;border-radius:26px;font-size:clamp(16px,4.6vh,22px)}
+
+#wind{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:4px 14px 4px 5px;border-radius:28px;background:rgba(14,26,44,.42);opacity:0;transition:opacity .3s,background .3s;pointer-events:none;white-space:nowrap}
+#wind.on{opacity:1}#wind svg{width:44px;height:44px;flex:none}#wind circle{fill:rgba(255,255,255,.10);stroke:rgba(255,255,255,.35)}#wind svg>path{stroke:rgba(255,255,255,.5);stroke-width:1.6}#wa{transform-origin:24px 24px}#wind .a{fill:#fff}
+#wt{font-size:13px;line-height:1.5;min-width:4.2em}#wind .n{font-size:12px;line-height:1.15;font-variant-numeric:tabular-nums}#wm{font-size:20px}
+#wind.good .a{fill:#ffb765}#wind.good{background:rgba(120,62,14,.55)}#wind.poor .a{fill:#9fc4ee}
+#wh{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);font-style:normal;font-weight:700;font-size:14px;color:#ffe2bd;text-shadow:0 0 8px rgba(10,25,50,.9),0 1px 2px rgba(10,25,50,.8)}
+#pop small{display:block;text-align:center;font-size:.42em;letter-spacing:.04em;margin-top:.2em}#pop.bad{color:#d5e6fb}
+.sum{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-top:8px;white-space:nowrap}.sum b{font-size:17px}
+.wd{font-size:clamp(12px,1.9vw,17px);line-height:1.9;margin:-4px 0 6px}.wd b{color:#ffc48a}
+@media (max-height:420px){.sum{margin-top:4px}.wd{margin:-6px 0 3px}}
+@media (max-width:800px){#wind{left:41%}}
