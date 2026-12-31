@@ -1,8 +1,8 @@
 // 遊びの中身。画面なしで動く（node で試算できる）
-import {CFG,STAT} from './cfg.js?v=20261230d';
-import {inrun,inLen,O,landY,landTh,landDist,clamp,lerp,smooth} from './hill.js?v=20261230d';
+import {CFG,STAT} from './cfg.js?v=20261231a';
+import {inrun,inLen,O,landY,landTh,landDist,clamp,lerp,smooth} from './hill.js?v=20261231a';
 export class Sim{
-  constructor(seed=1){this.seed=seed;this.wt=seed%200;this.st=STAT.ren;this.reset()}
+  constructor(seed=1){this.seed=seed;this.wt=seed%200;this.st=STAT.jersey;this.reset()}
   reset(){Object.assign(this,{phase:'gate',t:0,pt:0,s:.4,v:0,x:0,y:0,z:0,vx:0,vy:0,th:0,hold:false,crouch:0,
     lean:.3,leanV:0,want:.55,aim:.55,eff:0,tip:0,landing:false,landT:0,airT:0,jumpErr:null,jumpQ:0,released:false,
     dist:0,result:null,brake:0,tele:0,wob:0,ev:[],touched:false,h:0,ttc:9,fallKind:'',effSum:0,effN:0,spin:0,ball:0,cue:false,wallV:0,zone:.13,landQ:0,grace:0,cl0:null,windN:0,windS:0});this.breeze(0);

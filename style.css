@@ -77,3 +77,7 @@ h1{font-size:clamp(28px,10vh,58px);letter-spacing:.06em;line-height:1.15}.sub{fo
 .wd{font-size:clamp(12px,1.9vw,17px);line-height:1.9;margin:-4px 0 6px}.wd b{color:#ffc48a}
 @media (max-height:420px){.sum{margin-top:4px}.wd{margin:-6px 0 3px}}
 @media (max-width:800px){#wind{left:41%}}
+
+.ps img{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 3px;pointer-events:none}.ps button{min-width:0}.ps span{font-size:11px;white-space:nowrap;letter-spacing:-.04em}
+.nm{margin:7px 0 4px}.nm strong{display:block;font-size:17px;line-height:1.45;margin:0}.nm span{display:block;font-size:12px;line-height:1.5}
+@media (min-width:700px) and (min-height:600px){.ps img{width:62px;height:62px}.ps span{font-size:14px}.nm strong{font-size:21px}.nm span{font-size:15px}}

@@ -1,5 +1,5 @@
 // ジャンプ台のかたち。node だけでも動く
-import {CFG} from './cfg.js?v=20261230d';
+import {CFG} from './cfg.js?v=20261231a';
 const D=Math.PI/180;
 export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x;
 export const lerp=(a,b,t)=>a+(b-a)*t;

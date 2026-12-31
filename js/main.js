@@ -1,11 +1,11 @@
-import {T,U,mul} from './gfx.js?v=20261230d';
-import {CFG,STAT,VERSION} from './cfg.js?v=20261230d';
-import {inrun,inrunByX,inLen,O,landY,landTh,distX,clamp,lerp,smooth} from './hill.js?v=20261230d';
-import {Sim} from './sim.js?v=20261230d';
-import {makeStage,ground,halfW} from './stage.js?v=20261230d';
-import {Skier,CHARS} from './skier.js?v=20261230d';
-import {Snow,Flakes,Trail} from './fx.js?v=20261230d';
-import {Sound} from './audio.js?v=20261230d';
+import {T,U,mul} from './gfx.js?v=20261231a';
+import {CFG,STAT,VERSION} from './cfg.js?v=20261231a';
+import {inrun,inrunByX,inLen,O,landY,landTh,distX,clamp,lerp,smooth} from './hill.js?v=20261231a';
+import {Sim} from './sim.js?v=20261231a';
+import {makeStage,ground,halfW} from './stage.js?v=20261231a';
+import {Skier,CHARS,load,ready} from './skier.js?v=20261231a';
+import {Snow,Flakes,Trail} from './fx.js?v=20261231a';
+import {Sound} from './audio.js?v=20261231a';
 const $=q=>document.querySelector(q),sel=$('#sel'),QS=new URLSearchParams(location.search),small=Math.min(screen.width,screen.height)<600;
 const Q=QS.has('q')?+QS.get('q'):(matchMedia('(pointer:fine)').matches?2:1);
 const cv=$('#cv'),R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
@@ -13,15 +13,17 @@ R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.70;R.shadowMap.enab
 let pr=Math.min(devicePixelRatio||1,Q>1?2:small?2:1.6,Math.max(.75,Math.sqrt((Q>1?3.4e6:2.6e6)/(innerWidth*innerHeight)))); // 大きい画面で 点の数が ふえすぎないように
 const cam=new T.PerspectiveCamera(60,1,.08,9000);
 await(document.fonts?Promise.race([document.fonts.load('bold 40px "BIZ UDPGothic"'),new Promise(r=>setTimeout(r,1200))]):0);
-const st=makeStage(R,Q),S=st.S,MEN={};let who='ren',man;
-function pick(id){who=id;for(const k in MEN)MEN[k].g.visible=false;if(!MEN[id]){MEN[id]=new Skier(CHARS[id]);S.add(MEN[id].g)}man=MEN[id];man.g.visible=true;man.gz=.6;man.head.add(cap);sim.st=STAT[id];hiT=0;man.pose('gate',1)}
+const st=makeStage(R,Q),S=st.S,MEN={};let who='jersey',man;
+// 最初の1人だけ先に読む。のこりは 遊び方を読んでいる間に
+for(let k=0;;k++)try{await load(who);break}catch(e){if(k>2){$('#load').textContent='読みこめませんでした。もう一度 ひらいてください';throw e}await new Promise(r=>setTimeout(r,800))}
+function pick(id){who=id;for(const k in MEN)MEN[k].g.visible=false;if(!MEN[id]){MEN[id]=new Skier(CHARS[id]);S.add(MEN[id].g)}man=MEN[id];man.g.visible=true;man.gz=.6;man.head.add(cap);cap.position.set(...man.c.cap.slice(0,2),0);cap.scale.setScalar(man.c.cap[2]);cap.scale.y*=.66;sim.st=STAT[id];hiT=0;man.pose('gate',1)}
 let hiT=9;
 const snow=new Snow(S,Q>1?1500:1000),flakes=new Flakes(S,Q>1?520:340),trail=new Trail(S),snd=new Sound(),sim=new Sim((Date.now()%99991)+3);
 // 雪玉
 const ball=new T.Mesh(new T.IcosahedronGeometry(1,5),new T.MeshStandardMaterial({color:'#f2f6fc',roughness:.95}));{const p=ball.geometry.attributes.position,v=new T.Vector3;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.06*Math.sin(v.x*5+1)*Math.sin(v.y*6)*Math.sin(v.z*5+2)+.03*Math.sin(v.x*13)*Math.sin(v.z*12+v.y*9);p.setXYZ(i,v.x*k,v.y*k,v.z*k)}ball.geometry.computeVertexNormals()}
 ball.castShadow=true;ball.visible=false;S.add(ball);
 // 頭に つもる雪
-const cap=new T.Mesh(new T.SphereGeometry(.13,18,10,0,6.3,0,1.35),new T.MeshStandardMaterial({color:'#f6f9ff',roughness:.95}));cap.position.set(.01,.162,0);cap.visible=false;pick('ren');
+const cap=new T.Mesh(new T.SphereGeometry(.13,18,10,0,6.3,0,1.35),new T.MeshStandardMaterial({color:'#f6f9ff',roughness:.95}));{const p=cap.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.10*Math.sin(x*46+1)*Math.sin(z*41+2)+.05*Math.sin(x*90+z*70);p.setXYZ(i,x*k,y*k,z*k)}cap.geometry.computeVertexNormals()}cap.visible=false;pick('jersey');
 const JX=distX(CFG.hill.K)-10,VIEWS=['うしろ','自分','前から','中継'];let view=0,shown=false,paused=true;const best={};let jumps=0,scale=1,slowT=0,frames=0,T0=0;
 let touch=null,keyLean=null;
 const V=(x,y,z)=>new T.Vector3(x,y,z),pos=V(0,0,0),cp=V(-120,60,0),ct=V(0,0,0),pv=V(0,0,0);let camCut=true,fov=60,cutId='';
@@ -93,7 +95,7 @@ function sprays(dt){const p=sim.phase,v=sim.v;if(p==='inrun'&&v>5){em+=dt*v*1.5;
 let pGroup=0,sYaw=0,sRoll=0;
 function pose(dt){const p=sim.phase;let t='gate',k=8,o={};kickT+=dt;const n=Math.sin(T0*2.1);
   pos.set(sim.x,sim.y,sim.z);let gp=sim.th,yaw=0,roll=0;man.fl=.1;
-  const face=()=>{o.gaze=man.root.worldToLocal(cam.position.clone());o.gUp=1};o.gUp=0;
+  const face=()=>{o.gaze=man.root.worldToLocal(cam.position.clone())};
   if(p==='gate'){hiT+=dt;t=hiT>.25&&hiT<1.7?'hi':'gate';k=t==='hi'?9:6;if(t==='hi')o.arm=Math.sin(hiT*13)*.35;face()}
   else if(p==='inrun'){const c=sim.crouch;t=sim.released?'kick':Skier.mix(sim.pt<.7?'gate':'up','crouch',smooth(0,1,c)*smooth(.15,.8,sim.pt));k=sim.released?9:7;man.fl=.25*sim.v/25;o.sway=Math.sin(T0*1.7)*.008}
   else if(p==='air'){const L=clamp(sim.lean),a=sim.airT;man.fl=.35+.9*(1-sim.eff);
@@ -101,8 +103,8 @@ function pose(dt){const p=sim.phase;let t='gate',k=8,o={};kickT+=dt;const n=Math
     else{t=L<.5?Skier.mix('flyB','flyM',L*2):Skier.mix('flyM','flyF',L*2-1);if(a<.16){t='kick';k=16}else k=lerp(5,9,smooth(.2,.8,a));gp=lerp(inrun(inLen).th+.10,flyPitch(),smooth(.05,.75,a));}
     const w=(1-sim.eff)*smooth(.8,1.6,a);roll=sim.cross*.05*smooth(.5,2,a)+Math.sin(T0*2.3)*.035+Math.sin(T0*7.3)*.05*w;yaw=Math.sin(T0*1.4+1)*.03;o.skiPitch=Math.sin(T0*9)*.016+Math.sin(T0*13)*.045*w;o.arm=Math.sin(T0*2.3)*.2+Math.sin(T0*6)*.45*w;
     if(sim.tip>.05){roll+=Math.sin(T0*17)*.12*sim.tip;o.arm+=Math.sin(T0*21)*2*sim.tip;gp-=sim.tip*.5}}
-  else if(p==='slide'){const b=sim.brake;if(b>.15){t='brake';k=7;yaw=-1.18*smooth(.1,.9,b);roll=-.22*b*clamp(sim.v/14)}else if(sim.tele>0){t='tele';k=13}else if(sim.pt<.9){t='two';k=sim.pt<.1?20:9}else{t='run';k=4;joy+=dt;if(sim.dist>=CFG.hill.K&&who!=='nagi'&&joy>.4&&joy<2.2&&!sim.hold){t='joy';k=6}}man.fl=.2*sim.v/25;o.sway=Math.sin(T0*1.2)*.012}
-  else if(p==='stop'||p==='done'&&!sim.fallKind&&!sim.wallV){joy+=dt;yaw=-1.18;const ok=sim.dist>=150;t=!ok?'stand':who==='sora'?'wave':who==='gou'?'flex':who==='nagi'?(joy<2.2&&joy>.7?'bow':'stand'):'joy';k=5;if(t==='joy')o.arm=Math.sin(T0*7)*.35;if(t==='wave')o.arm=Math.sin(T0*10)*.6;if(t==='flex')o.arm=Math.sin(T0*5)*.12;if(t!=='bow')face();else o.gUp=1}
+  else if(p==='slide'){const b=sim.brake;if(b>.15){t='brake';k=7;yaw=-1.18*smooth(.1,.9,b);roll=-.22*b*clamp(sim.v/14)}else if(sim.tele>0){t='tele';k=13}else if(sim.pt<.9){t='two';k=sim.pt<.1?20:9}else{t='run';k=4;joy+=dt;if(sim.dist>=CFG.hill.K&&who!=='ojisan'&&joy>.4&&joy<2.2&&!sim.hold){t='joy';k=6}}man.fl=.2*sim.v/25;o.sway=Math.sin(T0*1.2)*.012}
+  else if(p==='stop'||p==='done'&&!sim.fallKind&&!sim.wallV){joy+=dt;yaw=-1.18;const ok=sim.dist>=150;t=!ok?'stand':who==='parker'?'wave':who==='trainer'?'flex':who==='ojisan'?(joy<2.2&&joy>.7?'bow':joy>2.9?'tie':'stand'):'joy';k=5;if(t==='joy')o.arm=Math.sin(T0*7)*.35;if(t==='wave')o.arm=Math.sin(T0*10)*.6;if(t==='flex')o.arm=Math.sin(T0*5)*.12;if(t!=='bow')face()}
   else if(p==='wall'||sim.wallV){wallT+=dt;const q=wallT;if(q<.35){t='brake';k=14;pos.x-=smooth(.12,.35,q)*.5-.0;}else{t='sit';k=9;pos.x-=.5+smooth(.35,.7,q)*1.1}yaw=q>.35?Math.PI*smooth(.35,.8,q):0;if(q>.9){cap.visible=true;face()}
     const w=Math.exp(-q*3.2)*Math.cos(q*19);st.pads.forEach(m=>{const d=Math.abs(m.position.z-sim.z);m.scale.x=1-.55*w*Math.exp(-d*d*.3);m.scale.z=1+.12*w*Math.exp(-d*d*.4)});
     if(q>.7&&q<1.1&&Math.random()<dt*70)snow.add(pos.x+rnd(.3),pos.y+2.1,pos.z+rnd(.4),0,-3,0,.16+Math.random()*.2,.7,.8)}
@@ -188,9 +190,10 @@ function windHud(){const p=sim.phase,e=$('#wind'),on=!paused&&!shown&&(p==='gate
   $('#wa').style.transform=`rotate(${Math.atan2(c,-h)*57.3}deg) scale(${(.62+.12*Math.min(4,m)).toFixed(2)})`;const v=m.toFixed(1);if(v!==wv)$('#wm').textContent=wv=v;if(n!==wn){wn=n;$('#wt').innerHTML=n==='横風'?rb('横風','よこかぜ'):n==='追い風'?`${rb('追','お')}い${rb('風','かぜ')}`:`${rb('向','む')}かい${rb('風','かぜ')}`}
   e.classList.toggle('good',h>1.6);e.classList.toggle('poor',h<-.4);$('#wh').textContent=p!=='gate'?'':h>1.6?'いい風！':h<-.4?'待てば 変わる':''}
 // ---------- 選手をえらぶ
-function choose(id){if(id!==who||hiT>2){snd.play('tap');pick(id)}drawSel()}
-function drawSel(){const c=CHARS[who];sel.querySelectorAll('button').forEach(b=>b.classList.toggle('me',b.dataset.k===who));$('#cn').textContent=c.name;$('#ct').textContent=c.tag;$('#cb').innerHTML=['伸び','安定','踏み切り'].map((n,i)=>`<div><b>${n}</b>${[1,2,3,4,5].map(q=>`<i class="${q<=c.bars[i]?'f':''}"></i>`).join('')}</div>`).join('')}
-sel.querySelector('.ps').innerHTML=Object.entries(CHARS).map(([k,c])=>`<button data-k="${k}" aria-label="${c.name}"><svg viewBox="0 0 48 48"><path d="M7 27a17 18 0 0 1 34 0v7a8 8 0 0 1-8 8H15a8 8 0 0 1-8-8z" fill="${c.helm}"/><path d="M21 9.5h6V20h-6z" fill="${c.c}"/><path d="M12 25q0-4 4-4h16q4 0 4 4v6q0 9-12 9T12 31z" fill="${c.skin}"/><path d="M10 21h28v7q0 3-4 3h-6l-4-3-4 3h-6q-4 0-4-3z" fill="${c.lens}" stroke="#171c22" stroke-width="2"/>${c.beard==='full'?`<path d="M12 32h24q0 10-12 10T12 32z" fill="${c.hair}"/>`:c.beard?`<path d="M24 33q6-1 10 4-6 1-10-1-4 2-10 1 4-5 10-4z" fill="${c.hair}"/>`:''}</svg><span>${c.name}</span></button>`).join('');
+let wish='';
+function choose(id){if(ready(id)){wish='';if(id!==who||hiT>2){snd.play('tap');pick(id)}drawSel()}else{snd.play('tap');wish=id;drawSel();load(id).then(()=>{if(wish===id&&sim.phase==='gate')choose(id)}).catch(()=>{if(wish===id){wish='';drawSel()}})}}
+function drawSel(){const c=CHARS[wish||who];sel.querySelectorAll('button').forEach(b=>b.classList.toggle('me',b.dataset.k===(wish||who)));$('#cn').textContent=c.full;$('#ct').textContent=wish?'よびだし中…':c.tag;$('#cb').innerHTML=['伸び','安定','踏み切り'].map((n,i)=>`<div><b>${n}</b>${[1,2,3,4,5].map(q=>`<i class="${q<=c.bars[i]?'f':''}"></i>`).join('')}</div>`).join('')}
+sel.querySelector('.ps').innerHTML=Object.entries(CHARS).map(([k,c])=>`<button data-k="${k}" aria-label="${c.name}"><img src="model/face_${k}.jpg?v=20261231a" alt="" draggable="false"><span>${c.name}</span></button>`).join('');
 sel.querySelectorAll('button').forEach(b=>b.onclick=()=>{choose(b.dataset.k);b.blur()});drawSel();
 function resize(){const w=innerWidth,h=innerHeight;R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();document.body.classList.toggle('ask',w<h&&w<600)}
 addEventListener('resize',resize);resize();
@@ -207,3 +210,5 @@ $('#ver').textContent=VERSION;$('#load').remove();$('#help').classList.add('on')
 window.__game={get state(){return sim},sim,cam,get man(){return man},choose,scene:S,R,snow,snd,CFG,get entities(){return[man]},get frames(){return frames},
   api:{manual(b=true){manual=b;last=0},start,again,tick(n=1,dt=1/60){for(let i=0;i<n;i++)stepAll(dt);frames++},draw(){R.render(S,cam)},view(i){view=i;camCut=true;$('#vn').textContent=VIEWS[i]},press:()=>inp.down(200),move:l=>{sim.touched=true;sim.steer(l)},release:()=>inp.up(),tap(){inp.down(200);inp.up()},get(){return{head:sim.head,cross:sim.cross,phase:sim.phase,s:sim.s,left:(inLen-sim.s)/Math.max(1,sim.v),v:sim.v,x:sim.x,y:sim.y,h:sim.h,dist:sim.dist,ttc:sim.ttc,cue:sim.cue,airT:sim.airT,aim:sim.aim,lean:sim.lean,eff:sim.eff,result:sim.result,shown}},info:()=>({...R.info.render,pr})}};
 requestAnimationFrame(loop);
+// のこりの選手は うらで読んでおく
+(async()=>{for(const id in CHARS)try{await load(id);if(!MEN[id]){const q=MEN[id]=new Skier(CHARS[id]);q.g.visible=false;S.add(q.g);q.solve({});await R.compileAsync(q.g,cam,S)}}catch(e){console.warn(e)}window.__game.loaded=true})();

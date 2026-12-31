@@ -1,7 +1,7 @@
 // 舞台：空・山・雲の海・ジャンプ台・森・お客さん
-import {T,U,ATMOS,SUNCOL,snowMat,makeNoise,mul,Geo,M,SH} from './gfx.js?v=20261230d';
-import {CFG} from './cfg.js?v=20261230d';
-import {O,YO,inrun,inLen,inTop,inrunByX,landY,landTh,distX,clamp,lerp,smooth,endX} from './hill.js?v=20261230d';
+import {T,U,ATMOS,SUNCOL,snowMat,makeNoise,mul,Geo,M,SH} from './gfx.js?v=20261231a';
+import {CFG} from './cfg.js?v=20261231a';
+import {O,YO,inrun,inLen,inTop,inrunByX,landY,landTh,distX,clamp,lerp,smooth,endX} from './hill.js?v=20261231a';
 const JX=distX(CFG.hill.K)-10,H=CFG.hill,W2=CFG.inrun.width/2;
 let NZ=null;const nz=(x,z)=>{const n=NZ.n,u=((x%n)+n)%n,v=((z%n)+n)%n,i=u|0,j=v|0,s=u-i,t=v-j,g=(a,b)=>NZ.h[(b%n)*n+a%n];
   return lerp(lerp(g(i,j),g(i+1,j),s),lerp(g(i,j+1),g(i+1,j+1),s),t)-1.25};
